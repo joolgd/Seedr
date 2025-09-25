@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>جدول الحسابات</title>
+  <style>
+    body {
+      font-family: "Tahoma", Arial, sans-serif;
+      margin: 20px;
+      direction: rtl;
+      text-align: center;
+      background: #fafafa;
+    }
+    h2 {
+      color: #444;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+    }
+    th {
+      background: #f9f9f9;
+    }
+    input {
+      width: 90px;
+      text-align: center;
+      border: none;
+      outline: none;
+      background: transparent;
+    }
+
+    /* ألوان الأعمدة */
+    td:nth-child(1) { background: #f2f2f2; font-weight: bold; } /* اليوم */
+    td:nth-child(2) input { background: #fffbe6; } /* طاپاج أصفر فاتح */
+    td:nth-child(3) input { background: #ffe5e5; } /* خارج أحمر فاتح */
+    td:nth-child(4) input { background: #e8ffe5; } /* داخل أخضر فاتح */
+    td:nth-child(5) input { background: #e6f0ff; } /* قبض أزرق فاتح */
+
+    tfoot td {
+      font-weight: bold;
+      background: #ddd;
+    }
+  </style>
+</head>
+<body>
+  <h2>📊 جدول الحسابات اليومية</h2>
+  <table id="accountTable">
+    <thead>
+      <tr>
+        <th>اليوم</th>
+        <th>طاپاج</th>
+        <th>خارج</th>
+        <th>داخل</th>
+        <th>القبض</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- سيتم إنشاء 31 سطر -->
+    </tbody>
+    <tfoot>
+      <tr>
+        <td>المجموع</td>
+        <td id="sumTapaj">0</td>
+        <td id="sumOut">0</td>
+        <td id="sumIn">0</td>
+        <td id="sumResult">0</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <script>
+    const tbody = document.querySelector("#accountTable tbody");
+
+    // إنشاء 31 سطر (أيام)
+    for (let i = 1; i <= 31; i++) {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${i}</td>
+        <td><input type="number" class="tapaj"></td>
+        <td><input type="number" class="out"></td>
+        <td><input type="number" class="in"></td>
+        <td><input type="text" class="result" readonly></td>
+      `;
+      tbody.appendChild(row);
+    }
+
+    function calculate() {
+      let sumTapaj = 0, sumOut = 0, sumIn = 0, sumResult = 0;
+
+      document.querySelectorAll("#accountTable tbody tr").forEach(row => {
+        const tapaj = parseFloat(row.querySelector(".tapaj").value) || 0;
+        const out = parseFloat(row.querySelector(".out").value) || 0;
+        const inside = parseFloat(row.querySelector(".in").value) || 0;
+        const result = tapaj - out + inside;
+
+        row.querySelector(".result").value = result.toFixed(2);
+
+        sumTapaj += tapaj;
+        sumOut += out;
+        sumIn += inside;
+        sumResult += result;
+      });
+
+      document.getElementById("sumTapaj").textContent = sumTapaj.toFixed(2);
+      document.getElementById("sumOut").textContent = sumOut.toFixed(2);
+      document.getElementById("sumIn").textContent = sumIn.toFixed(2);
+      document.getElementById("sumResult").textContent = sumResult.toFixed(2);
+    }
+
+    // ربط الحدث بالحساب
+    document.addEventListener("input", calculate);
+  </script>
+</body>
+</html>
